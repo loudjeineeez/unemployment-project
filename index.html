@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1120">
+<meta name="description" content="Academic project portfolio — Unemployment analysis using ACS PUMS 2022 California with comparative machine-learning modeling.">
+<title>Unemployment Analysis · ACS PUMS 2022 · M1 Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- خطوط جديدة واحترافية: Outfit للعناوين و Plus Jakarta Sans للنصوص -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* درجات النيفي والداكن */
+  --bg-main:#070b14;
+  --bg-card:#0f172a;
+  --bg-card-hover:#15203b;
+  --navy:#0a1120;
+  --navy-light:#1e293b;
+  --blue:#3b82f6;
+  --blue-bright:#60a5fa;
+  --teal:#14b8a6;
+  --text-main:#f8fafc;
+  --text-muted:#94a3b8;
+  --line:#1e293b;
+  --line-hover:#334155;
+  
+  --radius:16px;
+  --radius-lg:24px;
+  --shadow-sm:0 4px 20px rgba(0,0,0,.3);
+  --shadow-md:0 12px 30px rgba(0,0,0,.5);
+  --shadow-glow:0 0 20px rgba(59,130,246,.15);
+  --ease:cubic-bezier(.2,.75,.25,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+
+body{
+  background:var(--bg-main);color:var(--text-main);
+  font-family:"Plus Jakarta Sans",-apple-system,sans-serif;
+  font-size:17px;line-height:1.7;letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 50% 0%,rgba(59,130,246,.05),transparent 50%);
+}
+
+h1,h2,h3,h4,.number,.visual-title{font-family:"Outfit",-apple-system,sans-serif;font-feature-settings:"tnum" on;color:#fff}
+h1{font-weight:800;letter-spacing:-.04em;line-height:1.04}
+h2{font-weight:800;letter-spacing:-.03em;line-height:1.15}
+h3{font-weight:700;letter-spacing:-.015em;font-size:20px;line-height:1.35}
+h4{font-weight:700;font-size:16px}
+p{max-width:75ch;color:var(--text-muted)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+strong,b{font-weight:700;color:#fff}
+code{font-family:"JetBrains Mono",monospace;font-size:.85em;background:rgba(255,255,255,.1);color:var(--blue-bright);padding:.15em .45em;border-radius:6px;font-weight:500}
+
+/* ============ PROGRESS BAR ============ */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));z-index:100;transition:width .08s linear;box-shadow:0 0 10px rgba(59,130,246,.5)}
+
+/* ============ NAV (بدون لوغو) ============ */
+.nav{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);transition:all .3s var(--ease)}
+.nav-inner{max-width:1140px;margin:auto;padding:16px 26px;display:flex;align-items:center;justify-content:center;gap:20px}
+.navlinks{display:flex;gap:32px;align-items:center;justify-content:center}
+.navlinks a{color:var(--text-muted);font-size:14px;font-weight:600;letter-spacing:.015em;position:relative;padding:6px 0;transition:color .25s var(--ease);font-family:"Plus Jakarta Sans",sans-serif}
+.navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--blue-bright);transition:right .3s var(--ease);border-radius:2px}
+.navlinks a:hover,.navlinks a.active{color:#fff}
+.navlinks a:hover::after,.navlinks a.active::after{right:0}
+.nav-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;transition:all .25s var(--ease);box-shadow:0 4px 14px rgba(59,130,246,.3);font-family:"Plus Jakarta Sans",sans-serif;margin-left:12px}
+.nav-cta:hover{background:var(--blue-bright);transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,.5)}
+
+/* ============ HERO ============ */
+.hero{position:relative;overflow:hidden;background:transparent;color:#fff;padding:100px 24px 100px;min-height:600px;display:flex;align-items:center}
+.hero::before{content:"";position:absolute;width:600px;height:600px;right:-150px;top:-250px;border-radius:50%;border:1px solid rgba(59,130,246,.15);box-shadow:0 0 0 60px rgba(59,130,246,.03),0 0 0 120px rgba(59,130,246,.01);animation:orbit 40s linear infinite;z-index:0}
+.hero::after{content:"";position:absolute;width:350px;height:350px;right:100px;top:-150px;border-radius:50%;border:1px solid rgba(20,184,166,.15);animation:float 14s ease-in-out infinite;z-index:0}
+.hero-inner{position:relative;z-index:2;max-width:1140px;margin:auto;width:100%;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:80px}
+.hero-copy{max-width:580px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--blue-bright);font-size:12px;letter-spacing:.15em;font-weight:700;text-transform:uppercase;font-family:"Plus Jakarta Sans",sans-serif}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block;box-shadow:0 0 0 4px rgba(20,184,166,.15);animation:pulse 2s ease-in-out infinite}
+.hero h1{font-size:clamp(44px,5.5vw,72px);line-height:1.02;letter-spacing:-.05em;max-width:620px;margin:24px 0 22px;color:#fff;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--blue-bright);position:relative;display:inline-block}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:8px;background:linear-gradient(90deg,rgba(59,130,246,.4),transparent);z-index:-1;border-radius:4px}
+.hero-description{font-size:19px;line-height:1.7;color:var(--text-muted);max-width:520px}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:36px}
+.button-primary,.button-secondary{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:700;transition:all .3s var(--ease);letter-spacing:.01em;font-family:"Plus Jakarta Sans",sans-serif;cursor:pointer}
+.button-primary{background:var(--blue);color:#fff;border:none;box-shadow:0 10px 28px rgba(59,130,246,.3);position:relative;overflow:hidden}
+.button-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .6s var(--ease)}
+.button-primary:hover{background:var(--blue-bright);transform:translateY(-2px);box-shadow:0 14px 34px rgba(59,130,246,.5)}
+.button-primary:hover::before{transform:translateX(100%)}
+.button-secondary{border:1px solid var(--line-hover);color:var(--text-main);background:transparent}
+.button-secondary:hover{border-color:var(--blue);color:#fff;transform:translateY(-2px);background:rgba(59,130,246,.1)}
+
+/* Hero Visual */
+.hero-visual{width:100%;max-width:460px;justify-self:end;padding:30px;background:linear-gradient(145deg,var(--bg-card),#0b1120);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-md);animation:visualFloat 8s ease-in-out infinite;position:relative;overflow:hidden}
+.hero-visual::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.5),transparent)}
+.visual-top{display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-family:"Plus Jakarta Sans",sans-serif}
+.visual-icon{width:30px;height:30px;display:grid;place-items:center;background:rgba(59,130,246,.15);border-radius:8px;color:var(--blue-bright);font-size:18px;font-weight:700}
+.visual-period{margin-left:auto;color:#64748b;font-size:11px;font-weight:600}
+.visual-title{margin-top:24px;color:#fff;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.visual-subtitle{margin-top:4px;color:var(--text-muted);font-size:13px}
+.bar-chart{height:170px;display:flex;align-items:flex-end;justify-content:center;gap:60px;padding:20px 20px 0;margin-top:16px}
+.bar-column{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;max-width:100px;height:100%;justify-content:flex-end}
+.bar-column span{width:100%;max-width:60px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,var(--blue),#1d4ed8);transform-origin:bottom;animation:barRise 1.2s var(--ease-out) both;box-shadow:0 -4px 20px rgba(59,130,246,.2)}
+.bar-column:nth-child(2) span{background:linear-gradient(180deg,var(--teal),#0f766e);animation-delay:.15s;box-shadow:0 -4px 20px rgba(20,184,166,.2)}
+.bar-value{color:#fff;font-size:14px;font-weight:800;font-family:"Outfit",sans-serif;font-variant-numeric:tabular-nums}
+.bar-column small{font-size:11px;color:var(--text-muted);font-weight:600;letter-spacing:.02em}
+.visual-divider{height:1px;background:var(--line);margin:24px 0 20px}
+.visual-metrics{display:flex;gap:44px}
+.visual-metrics div{display:flex;flex-direction:column;gap:4px}
+.visual-metrics strong{font-family:"Outfit",sans-serif;font-size:24px;color:#fff;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.visual-metrics span{font-size:11px;color:var(--text-muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.visual-foot{display:flex;align-items:center;gap:10px;margin-top:24px;color:var(--text-muted);font-size:11px;font-weight:600}
+.mini-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+
+/* ============ SECTIONS & CARDS ============ */
+.wrap{max-width:1140px;margin:auto;padding:0 26px}
+.section{padding:100px 0;border-bottom:1px solid var(--line);position:relative}
+.section:last-of-type{border-bottom:0}
+.section-head{max-width:780px;margin-bottom:50px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.15em;color:var(--blue-bright);font-weight:800;margin-bottom:16px;font-family:"Plus Jakarta Sans",sans-serif}
+.kicker::before{content:"";width:24px;height:2px;background:var(--blue);border-radius:2px}
+h2{font-size:clamp(32px,3.5vw,46px);margin:0 0 20px;color:#fff}
+.lead{font-size:19px;line-height:1.7;color:var(--text-muted);max-width:800px}
+
+.grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow-sm);transition:all .4s var(--ease);position:relative;overflow:hidden;flex:1 1 260px;min-width:260px;max-width:100%}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal));transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease);opacity:.8}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-md),var(--shadow-glow);border-color:var(--line-hover);background:var(--bg-card-hover)}
+.card:hover::before{transform:scaleX(1)}
+.card h3{color:#fff}
+.card p, .card li{color:var(--text-muted)}
+
+/* Stat Cards */
+.stat{display:flex;flex-direction:column;justify-content:center;padding:30px}
+.stat .number{font-size:clamp(36px,3.5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums;font-family:"Outfit",sans-serif;transition:color .3s var(--ease);white-space:nowrap;margin-bottom:12px}
+.stat:hover .number{color:var(--blue-bright)}
+.stat .caption{font-size:14px;color:var(--text-muted);line-height:1.5;font-weight:500}
+
+.col-4{flex: 0 0 calc(33.333% - 16px); min-width: 280px}
+.col-6{flex: 0 0 calc(50% - 12px); min-width: 300px}
+.col-8{flex: 0 0 calc(66.666% - 12px); min-width: 300px}
+.col-12{flex: 0 0 100%; min-width: 100%}
+
+/* ============ CALLOUT ============ */
+.callout{border-left:4px solid var(--blue);background:linear-gradient(90deg,rgba(59,130,246,.1),transparent);padding:24px 30px;border-radius:0 var(--radius-lg) var(--radius-lg) 0;color:var(--text-main);margin:30px 0;font-size:15px;line-height:1.7;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.callout strong{color:var(--blue-bright);font-weight:800}
+
+/* ============ FIGURES ============ */
+.figure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px}
+.figure{padding:16px;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:all .4s var(--ease);cursor:zoom-in;position:relative;overflow:hidden}
+.figure::after{content:"🔍 Expand";position:absolute;top:24px;right:24px;background:rgba(59,130,246,.9);color:#fff;font-size:11px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(-6px);transition:all .3s var(--ease);pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif;backdrop-filter:blur(4px)}
+.figure:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);border-color:var(--line-hover);background:var(--bg-card-hover)}
+.figure:hover::after{opacity:1;transform:translateY(0)}
+.figure img{width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:12px;background:#fff;transition:transform .5s var(--ease)}
+.figure:hover img{transform:scale(1.02)}
+.figcap{padding:18px 10px 8px}
+.figcap strong{display:block;color:#fff;font-size:16px;font-weight:800;line-height:1.4;margin-bottom:6px;font-family:"Outfit",sans-serif;letter-spacing:-.01em}
+.figcap span{display:block;color:var(--text-muted);font-size:14px;line-height:1.6}
+.note{font-size:14px;color:var(--text-muted);margin-top:12px;line-height:1.6}
+
+/* ============ STEPS ============ */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{padding:24px;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);transition:all .35s var(--ease);position:relative;overflow:hidden}
+.step::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),transparent);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.step:hover{border-color:var(--blue);transform:translateY(-5px);box-shadow:var(--shadow-sm);background:var(--bg-card-hover)}
+.step:hover::before{transform:scaleX(1)}
+.step b{display:block;color:var(--blue-bright);font-size:11px;letter-spacing:.15em;margin-bottom:12px;font-weight:800;font-family:"Outfit",sans-serif}
+.step strong{color:#fff;display:block;font-size:16px;font-weight:800;margin-bottom:8px;line-height:1.35;font-family:"Outfit",sans-serif}
+.step p{font-size:14px;color:var(--text-muted);margin:0;line-height:1.6}
+
+/* ============ TABLE ============ */
+.table-container{overflow-x:auto;width:100%;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg-card)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;min-width:700px}
+th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#0b1120;color:var(--text-muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-family:"Outfit",sans-serif;border-bottom:1px solid var(--line-hover)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s var(--ease)}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+td{color:var(--text-main);line-height:1.5;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+td strong{color:var(--blue-bright);font-weight:800}
+
+/* ============ PILLS ============ */
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(20,184,166,.1);color:var(--teal);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:800;border:1px solid rgba(20,184,166,.2);transition:all .25s var(--ease);font-family:"Plus Jakarta Sans",sans-serif}
+.pill:hover{background:rgba(20,184,166,.2);transform:translateY(-2px)}
+
+/* ============ LISTS ============ */
+ul.clean{padding-left:0;list-style:none;color:var(--text-muted)}
+ul.clean li{padding:10px 0 10px 28px;position:relative;font-size:15px;line-height:1.6}
+ul.clean li::before{content:"";position:absolute;left:0;top:18px;width:12px;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:2px}
+
+/* ============ FOOTER ============ */
+footer{background:#050810;color:var(--text-muted);padding:50px 26px;border-top:1px solid var(--line)}
+footer .foot{max-width:1140px;margin:auto;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;font-size:14px;line-height:1.7}
+footer b{color:#fff;font-weight:800;letter-spacing:.03em;font-family:"Outfit",sans-serif}
+
+/* ============ BACK TO TOP & LIGHTBOX ============ */
+.back-top{position:fixed;right:30px;bottom:30px;z-index:60;width:50px;height:50px;border:1px solid var(--line-hover);border-radius:50%;background:var(--bg-card);color:#fff;font-size:22px;box-shadow:var(--shadow-md);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(15px) scale(.9);transition:all .3s var(--ease);display:grid;place-items:center;font-weight:700}
+.back-top.show{opacity:1;visibility:visible;transform:none}
+.back-top:hover{background:var(--blue);border-color:var(--blue);transform:translateY(-4px);box-shadow:0 10px 25px rgba(59,130,246,.4)}
+
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(5,8,16,.95);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:40px;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s var(--ease);cursor:zoom-out}
+.lightbox.open{opacity:1;visibility:visible}
+.lightbox img{max-width:min(1200px,95vw);max-height:90vh;object-fit:contain;border-radius:16px;box-shadow:0 30px 100px rgba(0,0,0,.7);transform:scale(.95);transition:transform .35s var(--ease-out);border:1px solid var(--line)}
+.lightbox.open img{transform:scale(1)}
+.lightbox .close{position:absolute;right:30px;top:30px;color:#fff;font-size:32px;font-weight:300;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.1);transition:all .25s var(--ease);cursor:pointer}
+.lightbox .close:hover{background:rgba(255,255,255,.2);transform:rotate(90deg)}
+
+/* ============ ANIMATIONS ============ */
+.reveal{opacity:0;transform:translateY(30px);filter:blur(4px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+.reveal.visible{opacity:1;transform:none;filter:blur(0)}
+
+@keyframes orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,25px)}}
+@keyframes visualFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(20,184,166,.15)}50%{box-shadow:0 0 0 8px rgba(20,184,166,.05)}}
+@keyframes barRise{from{transform:scaleY(.08);opacity:.2}to{transform:scaleY(1);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.hero-copy > *{animation:fadeUp .85s var(--ease-out) both}
+.hero-copy .eyebrow{animation-delay:.05s}
+.hero-copy h1{animation-delay:.15s}
+.hero-copy .hero-description{animation-delay:.28s}
+.hero-copy .hero-actions{animation-delay:.4s}
+.hero-copy .hero-meta{animation-delay:.5s}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:950px){
+  .hero-inner{grid-template-columns:1fr;gap:60px}
+  .hero-visual{justify-self:start;max-width:520px}
+  .section{padding:80px 0}
+  .col-4, .col-6, .col-8 { flex: 0 0 100%; }
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .navlinks{display:none}
+  .hero{padding:80px 20px;min-height:auto}
+  .hero h1{font-size:clamp(40px,10vw,52px)}
+  .hero-description{font-size:17px}
+  .section{padding:60px 0}
+  .wrap{padding:0 20px}
+  .hero-visual{padding:24px}
+  .bar-chart{gap:30px}
+  .figcap strong{font-size:15px}
+  footer .foot{flex-direction:column;gap:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<button class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded chart image">
+  <span class="close" aria-hidden="true">×</span>
+  <img id="lightboxImage" alt="Expanded chart">
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#problem">Problem</a>
+      <a href="#dataset">Dataset</a>
+      <a href="#eda">EDA</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#findings">Findings</a>
+      <a href="#conclusion">Conclusion</a>
+    </div>
+    <a class="nav-cta" href="#conclusion">Summary <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="status-dot"></span> Master 1 · Data Science · 2026–2027</div>
+      <h1>Turning data into <em>meaningful insights.</em></h1>
+      <p class="hero-description">A study of unemployment patterns in California using ACS PUMS 2022 data and comparative machine-learning methods — conventional preprocessing vs. AI-assisted SMOTENC.</p>
+      <div class="hero-actions">
+        <a class="button-primary" href="#overview">Explore the project <span aria-hidden="true">→</span></a>
+        <a class="button-secondary" href="#eda">View data analysis</a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-label="Employment status data illustration">
+      <div class="visual-top"><span class="visual-icon">▥</span><span>Data overview</span><span class="visual-period">2022</span></div>
+      <div class="visual-title">Employment status</div>
+      <div class="visual-subtitle">Selected analysis cohort · 193,096 records</div>
+      <div class="bar-chart" aria-label="Employment distribution: 94.78 percent employed and 5.22 percent unemployed">
+        <div class="bar-column">
+          <div class="bar-value">94.78%</div>
+          <span style="height:94.78%"></span>
+          <small>Employed</small>
+        </div>
+        <div class="bar-column">
+          <div class="bar-value">5.22%</div>
+          <span style="height:5.22%"></span>
+          <small>Unemployed</small>
+        </div>
+      </div>
+      <div class="visual-divider"></div>
+      <div class="visual-metrics">
+        <div><strong>94.78%</strong><span>Employed</span></div>
+        <div><strong>5.22%</strong><span>Unemployed</span></div>
+      </div>
+      <div class="visual-foot"><span class="mini-dot"></span> Exploratory data analysis</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="section" id="overview">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">01 · Overview</div>
+      <h2>A complete data-science workflow</h2>
+      <p class="lead">The project investigates patterns associated with unemployment in California and evaluates whether a categorical-aware synthetic oversampling method changes classification performance.</p>
+    </div>
+    <div class="grid">
+      <div class="card stat reveal"><div class="number" data-count="193096">0</div><div class="caption">Records in the selected analysis cohort</div></div>
+      <div class="card stat reveal"><div class="number" data-count="5.22" data-decimal="2" data-suffix="%">0</div><div class="caption">Unemployed share of the cohort</div></div>
+      <div class="card stat reveal"><div class="number" data-count="3">0</div><div class="caption">Machine-learning algorithms compared</div></div>
+      <div class="card stat reveal"><div class="number" data-count="6">0</div><div class="caption">Core model / preprocessing experiments</div></div>
+    </div>
+    <div class="callout reveal">
+      <strong>Research focus.</strong> Compare conventional preprocessing with SMOTENC-based preprocessing under the same model set and evaluation protocol. The project emphasizes sound experimental design and critical interpretation — not maximizing a single score.
+    </div>
+  </div>
+</section>
+
+<section class="section" id="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">02 · Problem definition</div>
+      <h2>What are we trying to understand?</h2>
+      <p class="lead">Unemployment is an important socioeconomic issue. Demographic, educational and social characteristics may be associated with differences in employment status.</p>
+    </div>
+    <div class="grid">
+      <div class="card col-8 reveal">
+        <h3>Research questions</h3>
+        <ul class="clean">
+          <li>Which demographic characteristics are associated with unemployment?</li>
+          <li>Is educational attainment related to employment status?</li>
+          <li>Are some population groups more exposed to unemployment?</li>
+          <li>Which variables contribute most to predictive performance?</li>
+          <li>Can machine-learning models identify patterns associated with employment status?</li>
+        </ul>
+      </div>
+      <div class="card col-4 reveal">
+        <h3>Target definition</h3>
+        <p><span class="pill">Binary classification</span></p>
+        <p><b>Employed (0)</b><br>ESR = 1 or 2</p>
+        <p><b>Unemployed (1)</b><br>ESR = 3</p>
+        <p class="note">Other ESR categories are excluded from the defined civilian-labour-force cohort.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="dataset">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">03 · Dataset</div>
+      <h2>ACS PUMS 2022 · California</h2>
+      <p class="lead">The American Community Survey Public Use Microdata Sample provides person-level demographic and socioeconomic information.</p>
+    </div>
+    <div class="grid">
+      <div class="card col-4 reveal">
+        <h3>Source</h3>
+        <p>ACS PUMS 2022 California Person File</p>
+        <p class="note">File: <code>psam_p06.csv</code><br>Original source: U.S. Census Bureau</p>
+      </div>
+      <div class="card col-4 reveal">
+        <h3>Original data</h3>
+        <div class="number" style="font-size:36px;color:#fff;font-weight:800;font-family:Outfit,sans-serif">391,171</div>
+        <p class="note">Person records · 287 variables</p>
+      </div>
+      <div class="card col-4 reveal">
+        <h3>Selected cohort</h3>
+        <div class="number" style="font-size:36px;color:#fff;font-weight:800;font-family:Outfit,sans-serif">193,096</div>
+        <p class="note">ESR categories 1, 2 and 3</p>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px">
+      <h3>Selected predictors</h3>
+      <p><b>Numerical:</b> AGEP (age)</p>
+      <p><b>Categorical:</b> SEX, SCHL (education), MAR (marital), DIS (disability), HISP (Hispanic origin), RAC1P (race), HICOV (health insurance), NATIVITY, CIT (citizenship), MIG (migration)</p>
+      <p><b>Survey weight:</b> PWGTP is used only for supplementary weighted summaries, not as a model predictor.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="eda">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">04 · Exploratory data analysis</div>
+      <h2>Understanding the data before modeling</h2>
+      <p class="lead">EDA examined target distribution, missingness, age patterns, class imbalance, group-level unemployment rates and associations among nominal features.</p>
+    </div>
+    <div class="figure-grid">
+      <figure class="figure reveal"><img src="assets/fig01_employment_distribution.png" alt="Employment status distribution in analysis cohort"><figcaption class="figcap"><strong>Figure 1 · Employment-status distribution</strong><span>The unemployed class is much smaller than the employed class (18.17:1 ratio).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig02_missing_values.png" alt="Top 15 variables with missing values"><figcaption class="figcap"><strong>Figure 2 · Missing values</strong><span>The 15 variables with the highest missing-value percentages in the analysis cohort.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig03_age_distribution.png" alt="Age distribution and IQR inspection"><figcaption class="figcap"><strong>Figure 3 · Age distribution (AGEP)</strong><span>Median 42 years, range 16–94. IQR flags 79 observations (89–94), retained as valid respondents.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig04_class_imbalance.png" alt="Class imbalance"><figcaption class="figcap"><strong>Figure 4 · Class imbalance</strong><span>183,024 employed vs 10,072 unemployed — an 18.17:1 majority-to-minority ratio.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig05_unemployment_by_age.png" alt="Unemployment rate by age group"><figcaption class="figcap"><strong>Figure 5 · Unemployment rate by age group</strong><span>The 16–24 age group has the highest rate (11.04% unweighted, 10.80% weighted).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig06_unemployment_by_disability.png" alt="Unemployment rate by disability code"><figcaption class="figcap"><strong>Figure 6 · Unemployment rate by disability (DIS)</strong><span>10.51% for DIS=1 vs 4.85% for DIS=2 (weighted: 10.30% and 4.93%).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig07_cramers_v.png" alt="Bias corrected Cramer's V association matrix"><figcaption class="figcap"><strong>Figure 7 · Cramér's V association matrix</strong><span>Largest association: NATIVITY–RAC1P (0.462). SCHL–NATIVITY is 0.316.</span></figcaption></figure>
+    </div>
+    <div class="callout reveal">These are descriptive associations. They do not establish that a demographic characteristic causes unemployment.</div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">05 · Methodology</div>
+      <h2>From raw data to evaluated models</h2>
+      <p class="lead">A reproducible workflow separates model development from final evaluation and keeps synthetic oversampling away from validation and test observations.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><b>STEP 01</b><strong>Data inspection</strong><p>Load, inspect types, missing values, duplicates and distributions.</p></div>
+      <div class="step reveal"><b>STEP 02</b><strong>Target construction</strong><p>Define employed and unemployed records from ESR.</p></div>
+      <div class="step reveal"><b>STEP 03</b><strong>Data splitting</strong><p>Stratified 60/20/20 train / validation / test.</p></div>
+      <div class="step reveal"><b>STEP 04</b><strong>Baseline pipeline</strong><p>Median/most-frequent imputation + scaling + one-hot.</p></div>
+      <div class="step reveal"><b>STEP 05</b><strong>SMOTENC</strong><p>Generate synthetic minority examples for mixed data.</p></div>
+      <div class="step reveal"><b>STEP 06</b><strong>Model comparison</strong><p>Evaluate LR, Decision Tree and Random Forest.</p></div>
+      <div class="step reveal"><b>STEP 07</b><strong>Model selection</strong><p>Choose using validation F1, Average Precision as tie-breaker.</p></div>
+      <div class="step reveal"><b>STEP 08</b><strong>Final evaluation</strong><p>Refit on development data; evaluate once on the untouched test set.</p></div>
+    </div>
+    <div class="grid" style="margin-top:28px">
+      <div class="card col-6 reveal">
+        <h3>Conventional baseline</h3>
+        <ul class="clean">
+          <li>Median imputation for numerical age</li>
+          <li>Most-frequent imputation for categorical variables</li>
+          <li>Standardization of AGEP</li>
+          <li>One-Hot Encoding for categorical features</li>
+        </ul>
+      </div>
+      <div class="card col-6 reveal">
+        <h3>AI / ML-assisted alternative</h3>
+        <ul class="clean">
+          <li>SMOTENC for mixed-type features</li>
+          <li>Categorical features treated as categories (not interpolated)</li>
+          <li>Applied to training data only — no leakage</li>
+          <li>Validation &amp; test distributions unchanged</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">06 · Experiments &amp; results</div>
+      <h2>Comparing preprocessing strategies</h2>
+      <p class="lead">Three classifiers are evaluated under conventional preprocessing and SMOTENC, producing six core experiments.</p>
+    </div>
+
+    <div class="card reveal">
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Algorithm</th><th>Baseline</th><th>SMOTENC</th></tr></thead>
+          <tbody>
+            <tr><td>Logistic Regression</td><td>Included</td><td>Included</td></tr>
+            <tr><td>Decision Tree</td><td>Included</td><td>Included</td></tr>
+            <tr><td>Random Forest</td><td>Included</td><td>Included</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Metrics considered: Accuracy, Precision, Recall, F1-score, ROC-AUC, Average Precision and fitting time.</p>
+    </div>
+
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="margin-bottom:20px">Numerical results — the six experiments</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Preprocessing</th><th>Model</th><th>Accuracy</th><th>Precision</th>
+              <th>Recall</th><th>F1-score</th><th>ROC-AUC</th><th>Time (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Baseline</td><td>Logistic Regression</td><td>0.9479</td><td>0.0000</td><td>0.0000</td><td>0.0000</td><td>0.6874</td><td>0.32</td></tr>
+            <tr><td>Baseline</td><td>Decision Tree</td><td>0.9472</td><td>0.3750</td><td>0.0179</td><td>0.0341</td><td>0.6233</td><td>4.74</td></tr>
+            <tr><td>Baseline</td><td>Random Forest</td><td>0.9479</td><td>0.0000</td><td>0.0000</td><td>0.0000</td><td>0.7043</td><td>62.76</td></tr>
+            <tr><td><strong>SMOTENC</strong></td><td><strong>Logistic Regression</strong></td><td>0.6152</td><td>0.0798</td><td><strong>0.6053</strong></td><td>0.1409</td><td>0.6506</td><td>3.15</td></tr>
+            <tr><td><strong>SMOTENC</strong></td><td>Decision Tree</td><td>0.6559</td><td>0.0781</td><td>0.5184</td><td>0.1358</td><td>0.6062</td><td>12.77</td></tr>
+            <tr><td><strong>SMOTENC</strong></td><td><strong>Random Forest</strong></td><td>0.7001</td><td>0.0924</td><td>0.5387</td><td><strong>0.1578</strong></td><td>0.6642</td><td>277.75</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Best Recall (0.6053) achieved by SMOTENC + Logistic Regression. Best F1 (0.1578) achieved by SMOTENC + Random Forest. Highest ROC-AUC (0.7043) by baseline Random Forest — but with zero recall at the default threshold.</p>
+    </div>
+
+    <div class="figure-grid" style="margin-top:28px">
+      <figure class="figure reveal"><img src="assets/fig08_baseline_confusion_matrix.png" alt="Baseline logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 8 · Baseline confusion matrix</strong><span>The baseline model predicts all test observations as employed — 36,606 true negatives and 2,014 false negatives.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig09_smotenc_class_distribution.png" alt="Training class distribution before and after SMOTENC"><figcaption class="figcap"><strong>Figure 9 · Class distribution before and after SMOTENC</strong><span>Unemployed training cases increase from 8,058 to 146,418. Test set is never resampled.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig10_smotenc_confusion_matrix.png" alt="SMOTENC logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 10 · SMOTENC confusion matrix</strong><span>1,219 unemployed correctly identified, 795 missed, 14,065 false positives.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig11_recall_f1_comparison.png" alt="Recall and F1 score by model and preprocessing strategy"><figcaption class="figcap"><strong>Figure 11 · Recall and F1-score across six experiments</strong><span>SMOTENC improves recall and F1 for all three algorithms in the controlled comparison.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig12_roc_curves.png" alt="ROC curves for three baseline models"><figcaption class="figcap"><strong>Figure 12 · ROC curves — baseline</strong><span>Random Forest (AUC 0.7043) > Logistic Regression (0.6874) > Decision Tree (0.6233).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="assets/fig13_precision_recall_curves.png" alt="Precision recall curves for three baseline models"><figcaption class="figcap"><strong>Figure 13 · Precision–Recall curves — baseline</strong><span>Average Precision is low (0.10–0.14), showing how hard it is to identify a rare positive class.</span></figcaption></figure>
+    </div>
+
+    <div class="callout reveal"><strong>Figure provenance.</strong> All charts are exported directly from the saved output cells of the project Jupyter Notebook (<code>Project_EDA_with_Comparative_Modeling_A_corrected.ipynb</code>). If the notebook is re-executed, refresh these figures before publishing.</div>
+  </div>
+</section>
+
+<section class="section" id="findings">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">07 · Key findings</div>
+      <h2>What the experiments actually show</h2>
+      <p class="lead">A short synthesis of the most important results — including results that are inconvenient or mixed, which are scientifically valid and should not be hidden.</p>
+    </div>
+    <div class="grid">
+      <div class="card col-6 reveal">
+        <h3>① Accuracy is misleading</h3>
+        <p>The unweighted baseline reaches <strong>94.79% accuracy</strong> but detects <strong>zero</strong> unemployed cases. On an 18.17:1 imbalanced target, accuracy alone is not a valid selection criterion.</p>
+      </div>
+      <div class="card col-6 reveal">
+        <h3>② SMOTENC helps recall, hurts precision</h3>
+        <p>Recall climbs from 0.0000 → <strong>0.6053</strong> (LR) and from 0.0000 → 0.5387 (RF). Precision stays low (0.08–0.09). This is the classic recall–precision trade-off under strong imbalance.</p>
+      </div>
+      <div class="card col-6 reveal">
+        <h3>③ Training time is not free</h3>
+        <p>Random Forest training time rises from <strong>62.76 s → 277.75 s</strong> when SMOTENC is applied (×4.4). This must be reported as a practical cost, not ignored.</p>
+      </div>
+      <div class="card col-6 reveal">
+        <h3>④ Permutation importance (balanced LR)</h3>
+        <p>On a balanced Logistic Regression model, the top contributors to Average Precision are <strong>SCHL</strong> (education), <strong>DIS</strong> (disability) and <strong>MAR</strong> (marital status) — consistent with labour-market literature. These are model-specific, not causal.</p>
+      </div>
+    </div>
+    <div class="callout reveal"><strong>Honest conclusion.</strong> No single configuration is best on every metric. The right choice depends on the deployment objective: screening for social programmes (favor recall) vs. automated individual decisions (favor precision). The latter should not be automated on this data.</div>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">08 · Critical discussion</div>
+      <h2>Limitations &amp; responsible interpretation</h2>
+      <p class="lead">Predictive performance must be interpreted in the context of the data, the cohort definition and the trade-offs between metrics.</p>
+    </div>
+    <div class="grid">
+      <div class="card col-6 reveal">
+        <h3>Methodological limitations</h3>
+        <ul class="clean">
+          <li>Observational data do not establish causality.</li>
+          <li>The cohort excludes people outside the labour force.</li>
+          <li>Only 11 of 287 ACS variables are modelled.</li>
+          <li>Synthetic records may not fully represent real individuals.</li>
+          <li>Age is rounded back to integer years after SMOTENC.</li>
+        </ul>
+      </div>
+      <div class="card col-6 reveal">
+        <h3>Evaluation limitations</h3>
+        <ul class="clean">
+          <li>Low precision generates many false positives.</li>
+          <li>PWGTP-weighted metrics are supplementary, not a full complex-survey analysis.</li>
+          <li>Group metrics are descriptive and do not certify fairness.</li>
+          <li>Results depend on feature selection, split and model settings.</li>
+          <li>Permutation importance is model- and sample-dependent.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout reveal">The models are developed for academic analysis only. They must not be used to make individual employment decisions.</div>
+  </div>
+</section>
+
+<section class="section" id="team">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">09 · Team</div>
+      <h2>Who built this project</h2>
+      <p class="lead">Three M1 Data Science students, University Constantine 2 — Faculty of New Technologies, Department TLSI.</p>
+    </div>
+    <div class="grid">
+      <div class="card col-4 reveal"><h3>Zemmar Loudjeine</h3><p class="note">Data pipeline, EDA, modeling.</p></div>
+      <div class="card col-4 reveal"><h3>Younes Nada</h3><p class="note">Preprocessing, SMOTENC, evaluation.</p></div>
+      <div class="card col-4 reveal"><h3>Zennad Imane</h3><p class="note">Analysis, report, portfolio.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="conclusion">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">10 · Conclusion</div>
+      <h2>What the project demonstrates</h2>
+      <p class="lead">The project demonstrates a complete workflow from data understanding and preprocessing to controlled machine-learning comparison and critical interpretation.</p>
+    </div>
+    <div class="card reveal">
+      <p>The key lesson is that accuracy alone is insufficient for imbalanced classification. A preprocessing method may improve minority-class detection while reducing precision or increasing computational cost. The preferred approach therefore depends on the evaluation objective and must be justified with independent test results.</p>
+      <h3 style="margin-top:26px">Project deliverables</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+        <span class="pill">Jupyter Notebook</span>
+        <span class="pill">Technical Report · PDF</span>
+        <span class="pill">Google Sites Portfolio</span>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px">
+      <h3>References</h3>
+      <ul class="clean">
+        <li><a href="https://www.census.gov/programs-surveys/acs/microdata.html" target="_blank" rel="noopener" style="color:var(--blue-bright);text-decoration:underline;text-underline-offset:3px;">U.S. Census Bureau — ACS PUMS Microdata</a></li>
+        <li><a href="https://www.census.gov/programs-surveys/acs/microdata/documentation.html" target="_blank" rel="noopener" style="color:var(--blue-bright);text-decoration:underline;text-underline-offset:3px;">U.S. Census Bureau — ACS PUMS Documentation</a></li>
+        <li>Chawla, N. V. et al. (2002). SMOTE: Synthetic Minority Over-sampling Technique. <i>Journal of Artificial Intelligence Research</i>, 16, 321–357.</li>
+        <li>Kaggle mirror — ACS PUMS 2022 California Person (accessed Nov 2026).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <div><b>Master 1 · Data Science</b><br>ACS PUMS 2022 · California</div>
+    <div>Academic project portfolio · 2026–2027<br>Team: Zemmar · Younes · Zennad</div>
+  </div>
+</footer>
+
+<script>
+// ===== Progress bar + back to top =====
+const progress = document.getElementById('progress');
+const backTop = document.getElementById('backTop');
+function updateScrollUI() {
+  const d = document.documentElement;
+  const max = d.scrollHeight - d.clientHeight;
+  progress.style.width = (max > 0 ? d.scrollTop / max * 100 : 0) + '%';
+  backTop.classList.toggle('show', d.scrollTop > 520);
+}
+window.addEventListener('scroll', updateScrollUI, { passive: true });
+updateScrollUI();
+
+// ===== Reveal on scroll =====
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -25px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ===== Animated counters =====
+const counters = document.querySelectorAll('[data-count]');
+const counterObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  const el = entry.target;
+  const target = Number(el.dataset.count);
+  const decimals = Number(el.dataset.decimal || 0);
+  const suffix = el.dataset.suffix || '';
+  const start = performance.now();
+  const duration = 1600;
+  function animate(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (target * eased).toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }) + suffix;
+    if (p < 1) requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+  counterObserver.unobserve(el);
+}), { threshold: 0.5 });
+counters.forEach(el => counterObserver.observe(el));
+
+// ===== Active nav link =====
+const navLinks = [...document.querySelectorAll('.navlinks a')];
+const observedSections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const navObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) {
+    navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
+  }
+}), { rootMargin: '-28% 0px -62% 0px' });
+observedSections.forEach(section => navObserver.observe(section));
+
+// ===== Back to top =====
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ===== Lightbox =====
+const lightbox = document.getElementById('lightbox');
+const lightboxImage = document.getElementById('lightboxImage');
+document.querySelectorAll('.figure img').forEach(img => img.addEventListener('click', () => {
+  lightboxImage.src = img.src;
+  lightboxImage.alt = img.alt || 'Expanded project chart';
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}));
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+lightbox.addEventListener('click', closeLightbox);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeLightbox();
+});
+
+// ===== Smooth anchor scroll with offset =====
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      const offset = 70;
+      const targetPos = target.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top: targetPos, behavior: 'smooth' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
