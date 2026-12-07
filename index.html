@@ -153,9 +153,27 @@ h2{font-size:clamp(32px,3.5vw,46px);margin:0 0 20px;color:#fff}
 .figure::after{content:"🔍 Expand";position:absolute;top:24px;right:24px;background:rgba(59,130,246,.9);color:#fff;font-size:11px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(-6px);transition:all .3s var(--ease);pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif;backdrop-filter:blur(4px)}
 .figure:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);border-color:var(--line-hover);background:var(--bg-card-hover)}
 .figure:hover::after{opacity:1;transform:translateY(0)}
-.figure img{width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:12px;background:#fff;transition:transform .5s var(--ease)}
+/* تعديل مهم: باش يتعوض النص إذا كانت الصورة مكسورة */
+.figure img{width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:12px;background:#fff;transition:transform .5s var(--ease);position:relative;z-index:1;}
 .figure:hover img{transform:scale(1.02)}
-.figcap{padding:18px 10px 8px}
+/* الخلفية البديلة */
+.figure {background-image: linear-gradient(145deg, var(--bg-card), #0b1120); }
+.figure::before {
+  content: "📊 Figure Image";
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: "Outfit", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #0b1120;
+  z-index: 0;
+}
+.figcap{padding:18px 10px 8px;position:relative;z-index:2;}
 .figcap strong{display:block;color:#fff;font-size:16px;font-weight:800;line-height:1.4;margin-bottom:6px;font-family:"Outfit",sans-serif;letter-spacing:-.01em}
 .figcap span{display:block;color:var(--text-muted);font-size:14px;line-height:1.6}
 .note{font-size:14px;color:var(--text-muted);margin-top:12px;line-height:1.6}
@@ -401,13 +419,13 @@ footer b{color:#fff;font-weight:800;letter-spacing:.03em;font-family:"Outfit",sa
       <p class="lead">EDA examined target distribution, missingness, age patterns, class imbalance, group-level unemployment rates and associations among nominal features.</p>
     </div>
     <div class="figure-grid">
-      <figure class="figure reveal"><img src="assets/fig01_employment_distribution.png" alt="Employment status distribution in analysis cohort"><figcaption class="figcap"><strong>Figure 1 · Employment-status distribution</strong><span>The unemployed class is much smaller than the employed class (18.17:1 ratio).</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig02_missing_values.png" alt="Top 15 variables with missing values"><figcaption class="figcap"><strong>Figure 2 · Missing values</strong><span>The 15 variables with the highest missing-value percentages in the analysis cohort.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig03_age_distribution.png" alt="Age distribution and IQR inspection"><figcaption class="figcap"><strong>Figure 3 · Age distribution (AGEP)</strong><span>Median 42 years, range 16–94. IQR flags 79 observations (89–94), retained as valid respondents.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig04_class_imbalance.png" alt="Class imbalance"><figcaption class="figcap"><strong>Figure 4 · Class imbalance</strong><span>183,024 employed vs 10,072 unemployed — an 18.17:1 majority-to-minority ratio.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig05_unemployment_by_age.png" alt="Unemployment rate by age group"><figcaption class="figcap"><strong>Figure 5 · Unemployment rate by age group</strong><span>The 16–24 age group has the highest rate (11.04% unweighted, 10.80% weighted).</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig06_unemployment_by_disability.png" alt="Unemployment rate by disability code"><figcaption class="figcap"><strong>Figure 6 · Unemployment rate by disability (DIS)</strong><span>10.51% for DIS=1 vs 4.85% for DIS=2 (weighted: 10.30% and 4.93%).</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig07_cramers_v.png" alt="Bias corrected Cramer's V association matrix"><figcaption class="figcap"><strong>Figure 7 · Cramér's V association matrix</strong><span>Largest association: NATIVITY–RAC1P (0.462). SCHL–NATIVITY is 0.316.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig01_employment_distribution.png" alt="Employment status distribution in analysis cohort"><figcaption class="figcap"><strong>Figure 1 · Employment-status distribution</strong><span>The unemployed class is much smaller than the employed class (18.17:1 ratio).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig02_missing_values.png" alt="Top 15 variables with missing values"><figcaption class="figcap"><strong>Figure 2 · Missing values</strong><span>The 15 variables with the highest missing-value percentages in the analysis cohort.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig03_age_distribution.png" alt="Age distribution and IQR inspection"><figcaption class="figcap"><strong>Figure 3 · Age distribution (AGEP)</strong><span>Median 42 years, range 16–94. IQR flags 79 observations (89–94), retained as valid respondents.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig04_class_imbalance.png" alt="Class imbalance"><figcaption class="figcap"><strong>Figure 4 · Class imbalance</strong><span>183,024 employed vs 10,072 unemployed — an 18.17:1 majority-to-minority ratio.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig05_unemployment_by_age.png" alt="Unemployment rate by age group"><figcaption class="figcap"><strong>Figure 5 · Unemployment rate by age group</strong><span>The 16–24 age group has the highest rate (11.04% unweighted, 10.80% weighted).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig06_unemployment_by_disability.png" alt="Unemployment rate by disability code"><figcaption class="figcap"><strong>Figure 6 · Unemployment rate by disability (DIS)</strong><span>10.51% for DIS=1 vs 4.85% for DIS=2 (weighted: 10.30% and 4.93%).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig07_cramers_v.png" alt="Bias corrected Cramer's V association matrix"><figcaption class="figcap"><strong>Figure 7 · Cramér's V association matrix</strong><span>Largest association: NATIVITY–RAC1P (0.462). SCHL–NATIVITY is 0.316.</span></figcaption></figure>
     </div>
     <div class="callout reveal">These are descriptive associations. They do not establish that a demographic characteristic causes unemployment.</div>
   </div>
@@ -499,12 +517,12 @@ footer b{color:#fff;font-weight:800;letter-spacing:.03em;font-family:"Outfit",sa
     </div>
 
     <div class="figure-grid" style="margin-top:28px">
-      <figure class="figure reveal"><img src="assets/fig08_baseline_confusion_matrix.png" alt="Baseline logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 8 · Baseline confusion matrix</strong><span>The baseline model predicts all test observations as employed — 36,606 true negatives and 2,014 false negatives.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig09_smotenc_class_distribution.png" alt="Training class distribution before and after SMOTENC"><figcaption class="figcap"><strong>Figure 9 · Class distribution before and after SMOTENC</strong><span>Unemployed training cases increase from 8,058 to 146,418. Test set is never resampled.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig10_smotenc_confusion_matrix.png" alt="SMOTENC logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 10 · SMOTENC confusion matrix</strong><span>1,219 unemployed correctly identified, 795 missed, 14,065 false positives.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig11_recall_f1_comparison.png" alt="Recall and F1 score by model and preprocessing strategy"><figcaption class="figcap"><strong>Figure 11 · Recall and F1-score across six experiments</strong><span>SMOTENC improves recall and F1 for all three algorithms in the controlled comparison.</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig12_roc_curves.png" alt="ROC curves for three baseline models"><figcaption class="figcap"><strong>Figure 12 · ROC curves — baseline</strong><span>Random Forest (AUC 0.7043) > Logistic Regression (0.6874) > Decision Tree (0.6233).</span></figcaption></figure>
-      <figure class="figure reveal"><img src="assets/fig13_precision_recall_curves.png" alt="Precision recall curves for three baseline models"><figcaption class="figcap"><strong>Figure 13 · Precision–Recall curves — baseline</strong><span>Average Precision is low (0.10–0.14), showing how hard it is to identify a rare positive class.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig08_baseline_confusion_matrix.png" alt="Baseline logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 8 · Baseline confusion matrix</strong><span>The baseline model predicts all test observations as employed — 36,606 true negatives and 2,014 false negatives.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig09_smotenc_class_distribution.png" alt="Training class distribution before and after SMOTENC"><figcaption class="figcap"><strong>Figure 9 · Class distribution before and after SMOTENC</strong><span>Unemployed training cases increase from 8,058 to 146,418. Test set is never resampled.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig10_smotenc_confusion_matrix.png" alt="SMOTENC logistic regression confusion matrix"><figcaption class="figcap"><strong>Figure 10 · SMOTENC confusion matrix</strong><span>1,219 unemployed correctly identified, 795 missed, 14,065 false positives.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig11_recall_f1_comparison.png" alt="Recall and F1 score by model and preprocessing strategy"><figcaption class="figcap"><strong>Figure 11 · Recall and F1-score across six experiments</strong><span>SMOTENC improves recall and F1 for all three algorithms in the controlled comparison.</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig12_roc_curves.png" alt="ROC curves for three baseline models"><figcaption class="figcap"><strong>Figure 12 · ROC curves — baseline</strong><span>Random Forest (AUC 0.7043) > Logistic Regression (0.6874) > Decision Tree (0.6233).</span></figcaption></figure>
+      <figure class="figure reveal"><img src="fig13_precision_recall_curves.png" alt="Precision recall curves for three baseline models"><figcaption class="figcap"><strong>Figure 13 · Precision–Recall curves — baseline</strong><span>Average Precision is low (0.10–0.14), showing how hard it is to identify a rare positive class.</span></figcaption></figure>
     </div>
 
     <div class="callout reveal"><strong>Figure provenance.</strong> All charts are exported directly from the saved output cells of the project Jupyter Notebook (<code>Project_EDA_with_Comparative_Modeling_A_corrected.ipynb</code>). If the notebook is re-executed, refresh these figures before publishing.</div>
